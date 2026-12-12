@@ -1,5 +1,109 @@
-FVT – Sonderfahrten
-Kalenderdateien zum Herunterladen und Übernehmen in Ihren persönlichen Kalender.
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FVT – Sonderfahrten</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 18px;
+      color: #333;
+      line-height: 1.5;
+    }
+    h1 { color: #7b1e2b; }
+    .fahrt {
+      border: 1px solid #ddd;
+      border-left: 5px solid #7b1e2b;
+      border-radius: 6px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .fahrt h2 {
+      font-size: 1.1rem;
+      margin: 0 0 10px;
+    }
+    a {
+      color: #7b1e2b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
 
-svt g rlitz sonderfahrt obotrit von leipzig nach wismar und zur ck
-ICS-Datei herunterladen
+<h1>FVT – Sonderfahrten</h1>
+<p>Kalenderdateien zum Herunterladen und Übernehmen in Ihren persönlichen Kalender.</p>
+
+<div id="fahrten">Kalenderdateien werden geladen …</div>
+
+<script>
+const repository = "fvt1816/Sonderfahrten";
+const pagesBase = "https://fvt1816.github.io/Sonderfahrten/";
+const container = document.getElementById("fahrten");
+
+async function loadFiles() {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/" + repository + "/contents/"
+    );
+
+    if (!response.ok) throw new Error();
+
+    const files = await response.json();
+
+    const calendars = files
+      .filter(file =>
+        file.type === "file" &&
+        file.name.toLowerCase().endsWith(".ics")
+      )
+      .sort((a, b) => a.name.localeCompare(b.name, "de"));
+
+    container.replaceChildren();
+
+    if (calendars.length === 0) {
+      container.textContent =
+        "Zurzeit sind keine Kalenderdateien verfügbar.";
+      return;
+    }
+
+    for (const file of calendars) {
+      let title = file.name.replace(/\.ics$/i, "").replace(/-/g, " ");
+
+      try {
+        const icsResponse = await fetch(file.download_url);
+        if (icsResponse.ok) {
+          const content = await icsResponse.text();
+          const unfolded = content.replace(/\r?\n[ \t]/g, "");
+          const match = unfolded.match(/^SUMMARY(?:;[^:]*)?:(.*)$/mi);
+          if (match) title = match[1].trim();
+        }
+      } catch (_) {}
+
+      const card = document.createElement("section");
+      card.className = "fahrt";
+
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+
+      const link = document.createElement("a");
+      link.href = pagesBase + encodeURIComponent(file.name);
+      link.textContent = "ICS-Datei herunterladen";
+      link.setAttribute("download", file.name);
+
+      card.append(heading, link);
+      container.append(card);
+    }
+
+  } catch (error) {
+    container.textContent =
+      "Die Kalenderdateien konnten gerade nicht geladen werden. Bitte versuchen Sie es später erneut.";
+  }
+}
+
+loadFiles();
+</script>
+
+</body>
+</html>
