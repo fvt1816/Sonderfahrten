@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//project//event-format//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:mxjv48p8-w40cokac@event-format
+DTSTAMP:20261212T033550Z
+DTSTART;TZID=Europe/Berlin:20270306T070000
+DTEND;TZID=Europe/Berlin:20270306T190000
+SUMMARY:SVT Görlitz Sonderfahrt Obotrit von Leipzig nach Wismar und zurüc
+ k
+LOCATION:Leipzig Hbf.
+END:VEVENT
+END:VCALENDAR
